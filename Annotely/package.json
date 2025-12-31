@@ -1,0 +1,20 @@
+{
+	"name": "annotely",
+	"description": "A simple data labeler application.",
+	"private": true,
+	"scripts": {
+		"dev": "concurrently -k -n client,server -c green,red \"npm run dev --prefix ./client\" \"npm run dev --prefix ./server\"",
+		"start": "concurrently -k -n client,server -c green,red \"npm run start --prefix ./client\" \"npm run start --prefix ./server\"",
+		"i": "npm install && npm install --prefix ./client && npm install --prefix ./server",
+		"build": "npm run build --prefix ./client && npm run build --prefix ./server",
+		"db": "npm run db:migrate --prefix ./server",
+		"setup": "npm run i && npm run db"
+	},
+	"devDependencies": {
+		"concurrently": "^9.2.1"
+	},
+	"packageManager": "pnpm@9.6.0+sha1.65cd48c20dd329b7f455088b6dd17d4d5b6d02e3",
+	"dependencies": {
+		"prisma": "^7.1.0"
+	}
+}

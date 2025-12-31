@@ -1,0 +1,69 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+}
+
+model File {
+    id              Int      @id @default(autoincrement())
+    fileName        String
+    keywords        Json
+    fileType        String
+    lastUpdatedRow  Int?
+    columns         Json
+    keyColumn       String?
+    selectedColumns Json
+    highlightColor  String   @default("#DEAF05")
+    configured      Boolean  @default(false)
+    uploadedAt      DateTime @default(now())
+    updatedAt       DateTime @updatedAt @default(now())
+
+    // Relations
+    labels     Label[]
+    rows       Row[]
+    highlights Highlight[]
+}
+
+model Label {
+    id     Int     @id @default(autoincrement())
+    fileId Int
+    name   String
+    color  String?
+
+    file File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+    @@unique([fileId, name])
+}
+
+model Row {
+    id          Int      @id @default(autoincrement())
+    fileId      Int
+    rowIndex    Int
+    data        Json
+    code        String? @db.Text
+    theme       String?
+    note        String?
+    label       String?
+    label_color String?
+    code_color  String?
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @default(now()) @updatedAt
+    file        File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+    @@unique([fileId, rowIndex])
+}
+
+model Highlight {
+    id        Int      @id @default(autoincrement())
+    fileId    Int
+    pattern   String
+    color     String   @default("#FFFF00")
+    createdAt DateTime @default(now())
+
+    file File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+    @@unique([fileId, pattern])
+}

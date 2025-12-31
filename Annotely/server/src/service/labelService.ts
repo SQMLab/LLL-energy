@@ -1,0 +1,108 @@
+// ./src/service/labelService.ts
+
+const { db } = require("../lib/db");
+
+module.exports = {
+	getDatasetAndConfigById: async (id: number) => {
+		try {
+			const result = await db.file.findUniqueOrThrow({
+				include: {
+					labels: true,
+					highlights: true,
+					rows: {
+						orderBy: { rowIndex: "asc" },
+					},
+					_count: { select: { rows: true } },
+				},
+				where: { id },
+			});
+			return result;
+		} catch (error) {
+			throw error;
+		}
+	},
+
+	updateLabel: async ({ rowId, label }: { rowId: number; label: string }) => {
+		try {
+			return await db.row.update({
+				where: { id: rowId },
+				data: { label },
+			});
+		} catch (error) {
+			throw error;
+		}
+	},
+
+	updateCode: async ({
+		rowId,
+		codes,
+	}: {
+		rowId: number;
+		codes: string[];
+	}) => {
+		try {
+			return db.row.update({
+				where: { id: rowId },
+				data: {
+					code: codes.map((v: string) => v.trim()).join(", "),
+				},
+			});
+		} catch (error) {
+			throw error;
+		}
+	},
+
+	updateTheme: async ({
+		rowId,
+		themes,
+	}: {
+		rowId: number;
+		themes: string[];
+	}) => {
+		try {
+			return db.row.update({
+				where: { id: rowId },
+				data: {
+					theme: themes.map((v: string) => v.trim()).join(", "),
+				},
+			});
+		} catch (error) {
+			throw error;
+		}
+	},
+
+	updateNote: async ({ rowId, note }: { rowId: number; note: string }) => {
+		try {
+			return db.row.update({
+				where: { id: rowId },
+				data: {
+					note: note.trim(),
+				},
+			});
+		} catch (error) {
+			throw error;
+		}
+	},
+
+	updateRowColor: async ({
+		rowId,
+		color,
+		colorField,
+	}: {
+		rowId: number;
+		color: string;
+		colorField: "code_color" | "label_color";
+	}) => {
+		console.log("ID:", rowId);
+		try {
+			return await db.row.update({
+				where: { id: rowId },
+				data: {
+					[colorField]: color,
+				},
+			});
+		} catch (error) {
+			throw error;
+		}
+	},
+};

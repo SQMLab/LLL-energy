@@ -1,0 +1,2 @@
+filename,searched_fields,total_match
+pull_request.parquet,"title, body",41
